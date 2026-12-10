@@ -128,13 +128,14 @@ def probe(dst, ttl, proto, port, timeout):
     src = reply.src
     reached = False
 
+    #логика проверки
     if reply.haslayer(ICMP):
         icmp_type = reply[ICMP].type
         if icmp_type == 11:          # Time Exceeded - промежуточный узел
             reached = False
         elif icmp_type == 0:         # Echo Reply - цель достигнута (icmp)
             reached = True
-        elif icmp_type == 3:         # Destination Unreachable (в т.ч. port unreachable для udp)
+        elif icmp_type == 3:         #Ответ целевого сервера
             reached = True
         else:
             reached = (src == dst)
@@ -214,7 +215,7 @@ def main():
             if reached:
                 break
     except PermissionError:
-        print("Недостаточно прав: запустите от имени администратора (sudo)", file=sys.stderr)
+        print("Запустите от имени администратора (sudo)", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130
